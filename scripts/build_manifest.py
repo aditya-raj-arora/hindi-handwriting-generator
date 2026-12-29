@@ -1,6 +1,6 @@
-"""Combine labels, splits, flags and style groups into processed_dir/manifest.parquet.
+"""Combine labels, splits, flags and writers into processed_dir/manifest.parquet.
 
-Needs prepare_data.py, data_report.py and writer_check.py to have run.
+Needs prepare_data.py, data_report.py and get_writer_ids.py to have run.
 """
 
 import argparse
@@ -8,7 +8,6 @@ import csv
 from collections import Counter
 from pathlib import Path
 
-import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
@@ -25,8 +24,7 @@ def main():
     splits = pq.read_table(processed / "splits.parquet").to_pylist()
     with open(Path(cfg["report_dir"]) / "flags.csv", encoding="utf-8") as f:
         flags = {int(r["index"]): r["reasons"].split() for r in csv.DictReader(f)}
-    clusters = np.load(cfg["style_file"])
-    style = dict(zip(clusters["index"].tolist(), clusters["cluster"].tolist()))
+    writers = {r["index"]: r["writer"] for r in pq.read_table(processed / "writers.parquet").to_pylist()}
 
     rows = []
     for r, s in zip(index, splits, strict=True):
@@ -36,7 +34,7 @@ def main():
         reasons = flags.get(i, [])
         rows.append({"index": i, "text": text, "relabelled": text != r["text"], "malformed": malformed,
                      "blank": "blank" in reasons, "ruled_line": "ruled_line" in reasons,
-                     "flags": " ".join(reasons), "style": style.get(i, -1),
+                     "flags": " ".join(reasons), "writer": writers[i],
                      "split": s["split"], "official_split": s["official_split"]})
     pq.write_table(pa.Table.from_pylist(rows), processed / "manifest.parquet")
     for key in ("relabelled", "malformed", "blank", "ruled_line"):

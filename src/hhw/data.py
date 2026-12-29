@@ -38,7 +38,7 @@ def load_manifest(processed_dir, split: str, purpose: str) -> list[dict]:
 
 
 class WordImages(Dataset):
-    """Items: 1x64x256 trimmed float image in [-1, 1], label, style group."""
+    """Items: 1x64x256 trimmed float image in [-1, 1], label, writer (1 to 12)."""
 
     def __init__(self, processed_dir, split, purpose):
         self.rows = load_manifest(processed_dir, split, purpose)
@@ -50,4 +50,4 @@ class WordImages(Dataset):
     def __getitem__(self, i):
         row = self.rows[i]
         image = self.images[row["index"]][None].astype(np.float32) / 127.5 - 1
-        return image, row["text"], row["style"]
+        return image, row["text"], row["writer"]

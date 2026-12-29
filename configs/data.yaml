@@ -1,7 +1,6 @@
 raw_dir: data/raw/hf_mirror
 processed_dir: data/processed
 report_dir: outputs/data_report
-style_file: outputs/writer_check/clusters.npz
 image_size: [64, 256]     # height, width
 ink_threshold: 40         # a pixel is ink if this much darker than the paper
 workers: 10

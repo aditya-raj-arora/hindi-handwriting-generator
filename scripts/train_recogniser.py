@@ -130,7 +130,7 @@ def main():
     predictions = {}
     for (name, (x, truth)), rows in zip(evals.items(), (val, seen)):
         read = read_words(net, x)
-        predictions[name] = [{"index": r["index"], "truth": t, "read": p, "style": r["style"],
+        predictions[name] = [{"index": r["index"], "truth": t, "read": p, "writer": r["writer"],
                               "official_split": r["official_split"], "flags": r["flags"]}
                              for r, t, p in zip(rows, truth, read)]
     result = {"config": cfg, "characters": characters, "train_images": len(train),
