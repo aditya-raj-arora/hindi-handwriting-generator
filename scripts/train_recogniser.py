@@ -17,7 +17,7 @@ import yaml
 from hhw.checkpoint import load_checkpoint, save_checkpoint
 from hhw.data import load_manifest
 from hhw.metrics import error_rates
-from hhw.recogniser import Recogniser, augment, to_ink
+from hhw.recogniser import Recogniser, augment, read_words, to_ink
 
 
 def split_holdout(rows, n, seed):
@@ -38,17 +38,6 @@ def to_gpu(processed_dir, rows):
     for s in range(0, len(rows), 8192):
         out[s : s + 8192] = torch.from_numpy(data[index[s : s + 8192]]).cuda()
     return out
-
-
-@torch.no_grad()
-def read_words(net, images, batch_size=512):
-    net.eval()
-    words = []
-    for batch in images.split(batch_size):
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            log_probs = net(to_ink(batch))
-        words += net.decode(log_probs)
-    return words
 
 
 def main():

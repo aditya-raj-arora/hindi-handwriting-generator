@@ -22,9 +22,8 @@ from data_report import RawImages
 from hhw.data import load_manifest
 from hhw.images import fit_image, paper_shade
 from hhw.marks import small_marks, trim_box
-from hhw.recogniser import Recogniser
+from hhw.recogniser import load_recogniser, read_words
 from hhw.text import ANUSVARA, NUKTA
-from train_recogniser import read_words
 
 SIGNS = {"anusvara": (ANUSVARA, "above"), "nukta": (NUKTA, "below")}
 
@@ -50,9 +49,7 @@ def main():
     cfg = yaml.safe_load(open(args.config))
     data_cfg = yaml.safe_load(open("configs/data.yaml"))
     out, rng = Path(cfg["out_dir"]), random.Random(cfg["seed"])
-    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
-    net = Recogniser(result["characters"], cfg["hidden"], cfg["dropout"]).cuda()
-    net.load_state_dict(torch.load(cfg["checkpoint"], map_location="cpu", weights_only=False)["objects"]["net"])
+    net = load_recogniser(args.config)
 
     report, sheet = {}, []
     # Val words are unseen; train words show whether memorised words are filled in more

@@ -1,0 +1,20 @@
+# Phase 4 overfit test: can the generator reproduce 500 training words?
+name: overfit_akshara
+seed: 0
+text_input: akshara       # or canine
+overfit_words: 500        # 0 = all training words
+channels: [192, 384]
+c_text: 384
+blocks: 2
+dropout: 0.0
+batch_size: 128
+steps: 8000
+lr: 3.0e-4
+warmup: 300
+weight_decay: 0.01
+grad_clip: 1.0
+ema: 0.999
+eval_every: 1000
+eval_images: 500
+sample_steps: 30
+guidance: 2.0

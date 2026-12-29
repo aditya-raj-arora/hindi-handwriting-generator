@@ -140,3 +140,10 @@ class VAE(nn.Module):
 
     def decode(self, z):
         return self.decoder(self.post_quant_conv(z)).mean(1, keepdim=True).clamp(-1, 1)
+
+    @torch.no_grad()
+    def to_uint8(self, z, batch_size=64):
+        """Decode unscaled latents to uint8 images (n, h, w)."""
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            y = torch.cat([self.decode(b) for b in z.split(batch_size)]).float()
+        return ((y[:, 0] + 1) * 127.5).round().byte()

@@ -8,3 +8,4 @@ seed: 0
 val_fraction: 0.1         # of distinct words
 test_fraction: 0.1
 trim_margin: 10           # raw pixels kept around the writing in images_trimmed.npy
+vae: checkpoints/pretrained/sd_vae_ft_mse/model.safetensors

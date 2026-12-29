@@ -10,3 +10,4 @@ pyyaml==6.0.5
 matplotlib==3.11.2
 pytest==9.2.0
 safetensors==0.8.0
+transformers==5.27.1   # only for scripts/canine_features.py

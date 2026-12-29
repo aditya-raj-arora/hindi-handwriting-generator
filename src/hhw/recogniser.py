@@ -4,8 +4,12 @@ It outputs Unicode characters rather than aksharas, so it can spell aksharas tha
 never occur in training.
 """
 
+import json
+from pathlib import Path
+
 import torch
 import torch.nn.functional as F
+import yaml
 from torch import nn
 
 
@@ -103,3 +107,24 @@ def augment(ink, max_angle=2.0, max_shear=0.25, min_scale=0.75, wobble=1.0):
     x = F.grid_sample(ink[:, None], grid, padding_mode="zeros", align_corners=False)[:, 0]
     x = x * rand(0.7, 1.3)[:, None, None]
     return x + torch.randn_like(x) * rand(0, 0.06)[:, None, None]
+
+
+def load_recogniser(config_path):
+    """The trained recogniser, ready to read."""
+    cfg = yaml.safe_load(open(config_path))
+    result = json.loads((Path(cfg["out_dir"]) / "result.json").read_text(encoding="utf-8"))
+    net = Recogniser(result["characters"], cfg["hidden"], cfg["dropout"])
+    net.load_state_dict(torch.load(cfg["checkpoint"], map_location="cpu", weights_only=False)["objects"]["net"])
+    return net.cuda().eval()
+
+
+@torch.no_grad()
+def read_words(net, images, batch_size=512):
+    """Text read from uint8 images (n, 64, 256) on the GPU."""
+    net.eval()
+    words = []
+    for batch in images.split(batch_size):
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            log_probs = net(to_ink(batch))
+        words += net.decode(log_probs)
+    return words
