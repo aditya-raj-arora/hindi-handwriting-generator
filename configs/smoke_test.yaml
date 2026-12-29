@@ -1,0 +1,9 @@
+seed: 0
+batch_size: 32
+image_size: [64, 256]
+channels: 64
+lr: 1.0e-4
+steps_before_save: 5
+steps_after_save: 5
+checkpoint: checkpoints/smoke_test.pt
+report: outputs/smoke_test.json

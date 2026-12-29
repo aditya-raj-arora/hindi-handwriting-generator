@@ -1,0 +1,4 @@
+# From PyTorch's own index. Needs an NVIDIA driver with CUDA 13.4 or newer.
+--index-url https://download.pytorch.org/whl/cu134
+torch==2.16.0+cu134
+torchvision==0.29.2+cu134

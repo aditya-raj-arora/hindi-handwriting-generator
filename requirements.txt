@@ -1,0 +1,11 @@
+# From PyPI. Python 3.14. Full install, in this order:
+#   python3 -m venv .venv && .venv/bin/pip install uv
+#   .venv/bin/uv pip install -r requirements-torch.txt
+#   .venv/bin/uv pip install -r requirements.txt
+#   .venv/bin/uv pip install --no-deps -e .
+numpy==2.6.0
+pillow==13.0.0
+pyarrow==27.0.0
+pyyaml==6.0.5
+matplotlib==3.11.2
+pytest==9.2.0
