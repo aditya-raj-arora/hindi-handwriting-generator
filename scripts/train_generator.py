@@ -121,7 +121,7 @@ def main():
             history = [e for e in map(json.loads, open(out / "history.jsonl")) if e["step"] <= first]
             print("Resuming after step", first, flush=True)
 
-    start, total = time.perf_counter(), 0.0
+    start, total, counted = time.perf_counter(), 0.0, 0
     for step in range(first + 1, cfg["steps"] + 1):
         i = torch.randint(len(x), (cfg["batch_size"],), device="cuda")
         with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -134,7 +134,7 @@ def main():
         decay = min(cfg["ema"], step / (step + 10))
         with torch.no_grad():
             torch._foreach_lerp_(list(ema.parameters()), list(net.parameters()), 1 - decay)
-        total += loss.detach()
+        total, counted = total + loss.detach(), counted + 1
         if args.benchmark and step in (10, 60):
             torch.cuda.synchronize()
             if step == 60:
@@ -144,12 +144,17 @@ def main():
                 return
             start = time.perf_counter()
         if step % cfg["eval_every"] == 0 or step == cfg["steps"]:
-            entry = {"step": step, "loss": round(total.item() / cfg["eval_every"], 4),
+            entry = {"step": step, "loss": round(total.item() / counted, 4),
                      "seconds": round(time.perf_counter() - start), **judge(ema, step)}
-            total = 0.0
+            total, counted = 0.0, 0
             history.append(entry)
             print(json.dumps(entry), flush=True)
             (out / "history.jsonl").write_text("\n".join(map(json.dumps, history)) + "\n")
+            if cfg.get("keep_ema"):  # so the best step can be chosen on val words later
+                kept = path.with_name(f"{cfg['name']}_ema")
+                kept.mkdir(exist_ok=True)
+                torch.save(ema.state_dict(), kept / f"{step:06d}.pt")
+        if step % cfg.get("save_every", cfg["eval_every"]) == 0 or step == cfg["steps"]:
             save_checkpoint(path, step=step, config=cfg, net=net, ema=ema, opt=opt, sched=sched)
 
 
