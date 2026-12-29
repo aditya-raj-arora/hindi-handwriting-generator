@@ -1,10 +1,12 @@
 seed: 0
 processed_dir: data/processed
 out_dir: outputs/writer_check
-steps: 3000
-words_per_batch: 48
-copies_per_word: 6
+steps: 2000
+words_per_batch: 40
+copies_per_word: 8
 crop_width: 96
+gap: 6                 # pixels skipped on each side of the middle
+vertical_shift: 8
 embed_dim: 128
 temperature: 0.1
 lr: 1.0e-3

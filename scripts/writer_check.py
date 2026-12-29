@@ -1,8 +1,8 @@
 """Can writers be told apart by style? The dataset copy has no writer IDs.
 
-A small network learns that the left and right halves of one word image share a
-writer, against other images including other copies of the same word. Images are
-then clustered by style. Three checks need no writer labels:
+A small network learns to pair the left and right halves of one word image among
+several copies of that same word, so only style can help. Images are then
+clustered by style. Three checks need no writer labels:
   halves_agree   how often both halves of an image land in the same cluster
   same_word      how often two copies of one word share a cluster, against chance.
                  If clusters were writers and each wrote a word once, this is ~0
@@ -40,18 +40,33 @@ class StyleNet(nn.Module):
         return F.normalize(self.head(self.body(x).mean((2, 3))).float(), dim=1)
 
 
-def crops(images, idx, middle, paper, contrast, width, jitter):
-    """Left and right halves as (n, 1, 64, width), ink 0..1, equal contrast for all pens."""
+def shift_rows(x, limit):
+    """Move each image up or down by a random amount, filling with paper."""
+    n, h, w = x.shape
+    offset = torch.randint(-limit, limit + 1, (n, 1), device=x.device)
+    rows = torch.arange(h, device=x.device) + limit + offset
+    return F.pad(x, (0, 0, limit, limit)).gather(1, rows[:, :, None].expand(-1, -1, w))
+
+
+def crops(images, idx, middle, paper, contrast, width, jitter, gap, shift):
+    """Left and right halves as (n, 1, 64, width), ink 0..1, equal contrast for all pens.
+
+    A gap between the halves, and separate vertical shifts in training, stop the
+    network from matching them by where the headline meets instead of by style.
+    """
     x = images[idx].float()
     x = ((paper[idx, None, None] - x) / contrast[idx, None, None]).clamp(0, 1.5)
-    x = F.pad(x, (width, width))
-    m = middle[idx] + width
+    x = F.pad(x, (width + gap, width + gap))
+    m = middle[idx] + width + gap
     if jitter:
         m = m + torch.randint(-8, 9, m.shape, device=m.device)
     cols = torch.arange(width, device=x.device)
-    left = (m[:, None] - width + cols)[:, None, :].expand(-1, x.shape[1], -1)
-    right = (m[:, None] + cols)[:, None, :].expand(-1, x.shape[1], -1)
-    return x.gather(2, left)[:, None], x.gather(2, right)[:, None]
+    left = (m[:, None] - gap - width + cols)[:, None, :].expand(-1, x.shape[1], -1)
+    right = (m[:, None] + gap + cols)[:, None, :].expand(-1, x.shape[1], -1)
+    halves = [x.gather(2, left), x.gather(2, right)]
+    if jitter:
+        halves = [shift_rows(h, shift) for h in halves]
+    return halves[0][:, None], halves[1][:, None]
 
 
 def kmeans(x, k, seed, restarts=5, iters=50):
@@ -113,18 +128,21 @@ def main():
         chosen = rng.choice(len(big), cfg["words_per_batch"], replace=False)
         idx = np.concatenate([rng.choice(big[g], cfg["copies_per_word"], replace=False) for g in chosen])
         idx = torch.from_numpy(idx).cuda()
-        a, b = crops(images, idx, middle, paper, contrast, cfg["crop_width"], jitter=True)
+        a, b = crops(images, idx, middle, paper, contrast, cfg["crop_width"], True, cfg["gap"], cfg["vertical_shift"])
         with torch.autocast("cuda", dtype=torch.bfloat16):
             za, zb = net(torch.cat([a, b])).chunk(2)
-        logits = za @ zb.T / cfg["temperature"]
-        target = torch.arange(len(idx), device="cuda")
-        loss = (F.cross_entropy(logits, target) + F.cross_entropy(logits.T, target)) / 2
+        # Compare only copies of the same word, so that content gives nothing away.
+        k = cfg["copies_per_word"]
+        logits = za.view(-1, k, za.shape[1]) @ zb.view(-1, k, zb.shape[1]).mT / cfg["temperature"]
+        target = torch.arange(k, device="cuda").repeat(len(logits))
+        loss = (F.cross_entropy(logits.flatten(0, 1), target)
+                + F.cross_entropy(logits.mT.flatten(0, 1), target)) / 2
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
         sched.step()
         if step % 500 == 0:
-            acc = (logits.argmax(1) == target).float().mean().item()
+            acc = (logits.argmax(2).flatten() == target).float().mean().item()
             print(f"step {step} loss {loss.item():.3f} match {acc:.3f} {time.perf_counter() - start:.0f}s", flush=True)
 
     net.eval()
@@ -132,7 +150,7 @@ def main():
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         for s in range(0, len(keep), 1024):
             idx = torch.arange(s, min(s + 1024, len(keep)), device="cuda")
-            a, b = crops(images, idx, middle, paper, contrast, cfg["crop_width"], jitter=False)
+            a, b = crops(images, idx, middle, paper, contrast, cfg["crop_width"], False, cfg["gap"], cfg["vertical_shift"])
             parts.append(torch.stack([net(a), net(b)], 1))
     halves = torch.cat(parts)
     whole = F.normalize(halves.sum(1), dim=1)
