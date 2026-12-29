@@ -1,0 +1,12 @@
+seed: 0
+raw_dir: data/raw/hf_mirror
+processed_dir: data/processed
+out_dir: outputs/vae_test
+words_per_group: 30       # groups: anusvara, chandrabindu, nukta, reph, conjunct
+sizes: [[64, 256], [96, 384]]
+trim_margin: 10           # raw pixels kept around the writing in the trimmed version
+visible_contrast: 0.4     # darkest point of a mark, where 1 = typical ink and 0 = paper
+min_similarity: 0.8       # correlation between a mark's patch before and after the VAE
+vaes:
+  sd15: checkpoints/pretrained/sd15_vae/model.safetensors
+  ft_mse: checkpoints/pretrained/sd_vae_ft_mse/model.safetensors
