@@ -38,11 +38,11 @@ def load_manifest(processed_dir, split: str, purpose: str) -> list[dict]:
 
 
 class WordImages(Dataset):
-    """Items: 1x64x256 float image in [-1, 1], label, style group."""
+    """Items: 1x64x256 trimmed float image in [-1, 1], label, style group."""
 
     def __init__(self, processed_dir, split, purpose):
         self.rows = load_manifest(processed_dir, split, purpose)
-        self.images = np.load(Path(processed_dir) / "images.npy", mmap_mode="r")
+        self.images = np.load(Path(processed_dir) / "images_trimmed.npy", mmap_mode="r")
 
     def __len__(self):
         return len(self.rows)

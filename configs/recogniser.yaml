@@ -1,0 +1,13 @@
+seed: 0
+processed_dir: data/processed
+out_dir: outputs/recogniser
+checkpoint: checkpoints/recogniser.pt
+epochs: 40
+batch_size: 256
+lr: 2.0e-3
+weight_decay: 0.01
+hidden: 256
+dropout: 0.3
+grad_clip: 5.0
+seen_holdout: 2000        # images of training words kept aside, to score seen words on real images
+eval_every: 5

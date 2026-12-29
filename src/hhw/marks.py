@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from hhw.images import paper_shade
+
 EDGE = 6  # raw pixels at each side where the printed table border may be
 
 
@@ -24,6 +26,13 @@ def ink_box(gray, paper):
     left, right = cols[0] + EDGE, cols[-1] + EDGE + 1
     return (0 if top <= EDGE else int(top), h if bottom >= h - EDGE else int(bottom),
             0 if left <= EDGE else int(left), w if right >= w - EDGE else int(right))
+
+
+def trim_box(gray, margin):
+    """The writing's box plus a margin, inside the image: (top, bottom, left, right)."""
+    t, b, l, r = ink_box(gray, paper_shade(gray))
+    h, w = gray.shape
+    return max(0, t - margin), min(h, b + margin), max(0, l - margin), min(w, r + margin)
 
 
 def components(mask):

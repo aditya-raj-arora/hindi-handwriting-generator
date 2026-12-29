@@ -27,7 +27,7 @@ from PIL import Image
 from data_report import RawImages
 from hhw.data import load_manifest
 from hhw.images import fit_image, paper_shade
-from hhw.marks import ink_box, ink_mask, small_marks
+from hhw.marks import ink_mask, small_marks, trim_box
 from hhw.text import akshara_features, split_aksharas
 from hhw.vae import VAE
 
@@ -64,9 +64,7 @@ def choose_words(cfg, rng):
 def variants(gray, cfg):
     """{name: (image, function from raw box to resized box)}"""
     a = np.asarray(gray)
-    t, b, l, r = ink_box(a, paper_shade(a))
-    m = cfg["trim_margin"]
-    trimmed = (max(0, t - m), min(a.shape[0], b + m), max(0, l - m), min(a.shape[1], r + m))
+    trimmed = trim_box(a, cfg["trim_margin"])
     out = {}
     for crop, (t, b, l, r) in (("full", (0, a.shape[0], 0, a.shape[1])), ("trimmed", trimmed)):
         piece = gray.crop((l, t, r, b))
