@@ -9,6 +9,7 @@ import argparse
 import copy
 import json
 import time
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -60,12 +61,12 @@ class Judge:
         return result
 
 
-def pick_eval(rows, n, seed):
-    """n rows for judging, at most one per word."""
-    order, seen, chosen = np.random.default_rng(seed).permutation(len(rows)), set(), []
+def pick_eval(rows, n, seed, per_word=1):
+    """n rows for judging, at most per_word of each word."""
+    order, seen, chosen = np.random.default_rng(seed).permutation(len(rows)), Counter(), []
     for i in order:
-        if rows[i]["text"] not in seen and len(chosen) < n:
-            seen.add(rows[i]["text"])
+        if seen[rows[i]["text"]] < per_word and len(chosen) < n:
+            seen[rows[i]["text"]] += 1
             chosen.append(rows[i])
     return chosen
 
@@ -108,7 +109,8 @@ def main():
     out, path, first, history = Path("outputs") / cfg["name"], Path("checkpoints") / f"{cfg['name']}.pt", 0, []
     if not args.benchmark:
         out.mkdir(parents=True, exist_ok=True)
-        sets = {"train_words": pick_eval(rows, cfg["eval_images"], cfg["seed"])}
+        sets = {"train_words": pick_eval(rows, cfg["eval_images"], cfg["seed"],
+                                         cfg.get("eval_per_word", 1))}
         if not cfg["overfit_words"]:
             sets["unseen_words"] = pick_eval([r for r in load_manifest(PROCESSED, "val", "generator") if not r["malformed"]],
                                              cfg["eval_images"], cfg["seed"])
