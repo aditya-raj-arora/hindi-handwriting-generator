@@ -1,0 +1,9 @@
+raw_dir: data/raw/hf_mirror
+processed_dir: data/processed
+report_dir: outputs/data_report
+image_size: [64, 256]     # height, width
+ink_threshold: 40         # a pixel is ink if this much darker than the paper
+workers: 4
+seed: 0
+val_fraction: 0.1         # of distinct words
+test_fraction: 0.1
