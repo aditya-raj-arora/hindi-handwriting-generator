@@ -86,9 +86,16 @@ Trained on **IIIT-INDIC-HW-WORDS-Hindi** from IIIT Hyderabad ([dataset page](htt
 
 Please cite the dataset's papers:
 
+- S. Gongidi and C. V. Jawahar, "IIIT-INDIC-HW-WORDS: A Dataset for Indic Handwritten Text Recognition", ICDAR 2021
+- K. Dutta, P. Krishnan, M. Mathew and C. V. Jawahar, "Offline Handwriting Recognition on Devanagari Using a New Benchmark Dataset", DAS 2018
+- K. Dutta, P. Krishnan, M. Mathew and C. V. Jawahar, "Towards Spotting and Recognition of Handwritten Words in Indic Scripts", ICFHR 2018
+
+<details>
+<summary>BibTeX</summary>
+
 ```bibtex
 @inproceedings{gongidi2021iiit,
-  title={iiit-indic-hw-words: A Dataset for Indic Handwritten Text Recognition},
+  title={{IIIT-INDIC-HW-WORDS}: A Dataset for Indic Handwritten Text Recognition},
   author={Gongidi, Santhoshini and Jawahar, CV},
   booktitle={Document Analysis and Recognition--ICDAR 2021},
   pages={444--459}, year={2021}, organization={Springer}}
@@ -103,3 +110,5 @@ Please cite the dataset's papers:
   booktitle={2018 16th International Conference on Frontiers in Handwriting Recognition (ICFHR)},
   pages={32--37}, year={2018}, organization={IEEE}}
 ```
+
+</details>
