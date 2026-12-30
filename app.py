@@ -1,11 +1,20 @@
 """Demo: type a Hindi word, choose a writer, get four handwritten versions.
 
-  python app.py                       uses the files in release/
-  python app.py --model AdityaRajArora/hindi-handwriting-generator
+  python app.py                    uses release/ if it exists, else downloads the published model
+  python app.py --model PATH       a folder or a Hugging Face model repo
+
+Also runs as a Hugging Face Space on ZeroGPU, where a GPU is lent for each call.
 """
 
 import argparse
-import os
+from pathlib import Path
+
+try:
+    import spaces  # only on Hugging Face; must come before anything that uses CUDA
+    on_gpu = spaces.GPU(duration=20)
+except ImportError:
+    def on_gpu(function):
+        return function
 
 import gradio as gr
 from PIL import Image
@@ -13,6 +22,8 @@ from PIL import Image
 from hhw.handwriter import Handwriter, check_word
 
 COPIES = 4
+PUBLISHED = "AdityaRajArora/hindi-handwriting-generator"
+model = None  # loaded once at the start
 ABOUT = """# Hindi handwriting generator
 Type one Hindi word and pick one of 12 writers. The model draws it four times; change the seed for new versions.
 Each label shows what a separate handwriting recogniser reads in the image.
@@ -22,14 +33,19 @@ CREDIT = """Trained on [IIIT-INDIC-HW-WORDS-Hindi](https://ilocr.iiit.ac.in/data
 The styles belong to real, anonymous writers. Don't use the images to pass something off as written by a person."""
 
 
-def build(model):
+@on_gpu
+def write(word, writer, seed):
+    images = model.draw([word] * COPIES, writer, seed=seed)
+    return images, model.read(images)
+
+
+def build():
     def draw(text, writer, seed):
         try:
             word = check_word(text)
         except ValueError as problem:
             raise gr.Error(str(problem), print_exception=False)
-        images = model.draw([word] * COPIES, int(writer), seed=int(seed))
-        read = model.read(images)
+        images, read = write(word, int(writer), int(seed))
         shown = [gr.Image(Image.fromarray(x).resize((768, 192), Image.Resampling.BICUBIC),
                           label="Read correctly" if r == word else f"Read as: {r or '(nothing)'}")
                  for x, r in zip(images, read)]
@@ -60,8 +76,9 @@ def build(model):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", default=os.environ.get("HHW_MODEL", "release"))
+    parser.add_argument("--model", default="release" if Path("release/config.json").exists() else PUBLISHED)
     parser.add_argument("--device", help="cuda or cpu; default is cuda if there is one")
     parser.add_argument("--port", type=int, default=7860)
     args = parser.parse_args()
-    build(Handwriter.load(args.model, args.device)).queue(max_size=20).launch(server_port=args.port)
+    model = Handwriter.load(args.model, args.device)
+    build().queue(max_size=20).launch(server_port=args.port)

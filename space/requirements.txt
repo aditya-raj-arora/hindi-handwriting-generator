@@ -1,0 +1,7 @@
+# For Python 3.12 on ZeroGPU. The Space installs gradio itself.
+torch==2.13.0
+numpy==2.6.0
+pyyaml==6.0.5
+safetensors==0.8.0
+transformers==5.27.1
+hhw @ git+https://github.com/aditya-raj-arora/hindi-handwriting-generator@d0ac429a617bf94d3d2ba2f73929dde59557a3b9

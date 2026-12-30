@@ -34,7 +34,7 @@ python3 -m venv .venv && .venv/bin/pip install uv
 Start the demo and open the address it prints. The [weights](https://huggingface.co/AdityaRajArora/hindi-handwriting-generator) download by themselves:
 
 ```bash
-.venv/bin/python app.py --model AdityaRajArora/hindi-handwriting-generator
+.venv/bin/python app.py
 ```
 
 ![The demo page](docs/images/demo.png)
