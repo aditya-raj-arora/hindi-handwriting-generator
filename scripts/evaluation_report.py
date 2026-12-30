@@ -1,6 +1,6 @@
 """Phase 6 report from the images and readings saved by evaluate.py. Can be rerun freely: it draws nothing new.
 
-Writes stats.json, gallery.html, and numbered sheets for judging dots by eye without
+Writes stats.json, gallery.html, sheet_*.png, and numbered sheets for judging dots by eye without
 knowing which images are real (dots_*.png; the answers are in dots_key.json).
 """
 
@@ -52,6 +52,8 @@ def by_type(items):
             groups[f"contains {name}"].append(i)
         groups["with a new akshara" if i["new_akshara"] else "known aksharas"].append(i)
         groups[f"length {min(len(parts), 6)}{'+' if len(parts) >= 6 else ''}"].append(i)
+        if len(parts) >= 6:
+            groups[f"length {'6-7' if len(parts) < 8 else '8+'}, {'with a new akshara' if i['new_akshara'] else 'known aksharas'}"].append(i)
         groups[f"writer {i['writer']:02d}"].append(i)
         for a in parts:
             total.update(akshara_features(a) or {"plain"})
@@ -134,6 +136,25 @@ def dot_sheets(items, images, out, each=48, per_sheet=24):
     (out / "dots_key.json").write_text(json.dumps(cases, ensure_ascii=False, indent=0), encoding="utf-8")
 
 
+def sheets(items, images, out):
+    """PNG sheets, real | generated: random words, random misread words, and the worst ones."""
+    rng = np.random.default_rng(1)
+    errors = [edit_distance(i["truth"], i["generated"]) for i in items]
+    wrong, worst = [n for n, e in enumerate(errors) if e], {}
+    for n in sorted(wrong, key=lambda n: -errors[n]):
+        worst.setdefault(items[n]["truth"], n)
+    for name, chosen in (("random", rng.choice(len(items), 24, replace=False)),
+                         ("failures", rng.choice(wrong, 24, replace=False)), ("worst", list(worst.values())[:24])):
+        sheet = Image.new("L", (3 * 540, 8 * 122), 255)
+        draw = ImageDraw.Draw(sheet)
+        for j, n in enumerate(chosen):
+            i, x, y = items[n], 540 * (j % 3) + 5, 122 * (j // 3)
+            read = "" if i["generated"] == i["truth"] else f"   read: {i['generated'] or '(empty)'}"
+            draw.text((x, y), i["truth"] + read, font=ImageFont.truetype(FONT, 22), fill=0)
+            sheet.paste(Image.fromarray(np.hstack([images["real"][n], images["generated"][n]])), (x, y + 38))
+        sheet.save(out / f"sheet_{name}.png")
+
+
 def gallery(items, images, out):
     rng = np.random.default_rng(0)
     pick = lambda pool, n: rng.choice(pool, min(n, len(pool)), replace=False).tolist() if len(pool) else []
@@ -181,9 +202,12 @@ def main():
             stats[name]["gap_new_aksharas"] = gap(new) if new else None
             stats[name]["both"] = dict(Counter(f"real {'right' if i['real_vae'] == i['truth'] else 'wrong'}, generated "
                                                f"{'right' if i['generated'] == i['truth'] else 'wrong'}" for i in items))
+            right = {k: {i["truth"] for i in items if i[k] == i["truth"]} for k in KINDS}
+            stats[name]["words_never_read_right"] = {k: stats[name]["words"] - len(v) for k, v in right.items()}
             stats[name] |= by_type(items)
             stats["image_quality"] = quality(items, images)
             dot_sheets(items, images, out)
+            sheets(items, images, out)
             gallery(items, images, out)
     (out / "stats.json").write_text(json.dumps(stats, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(stats, ensure_ascii=False, indent=1))
