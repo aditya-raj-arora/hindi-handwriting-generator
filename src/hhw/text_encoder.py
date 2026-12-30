@@ -45,6 +45,23 @@ class AksharaInput(nn.Module):
         return self.whole(x), there.any(2)
 
 
+CLS, SEP = 0xE000, 0xE001  # CANINE's own marks for the start and end of a text
+
+
+@torch.no_grad()
+def canine_features(canine, words, longest):
+    """Frozen CANINE features, one per character: (words, longest, 768), zero = padding."""
+    ids = torch.zeros(len(words), 64, dtype=torch.long)
+    for i, w in enumerate(words):
+        ids[i, : len(w) + 2] = torch.tensor([CLS, *map(ord, w), SEP])
+    ids = ids.to(canine.device)
+    hidden = canine(input_ids=ids, attention_mask=(ids > 0).long()).last_hidden_state.float()
+    out = torch.zeros(len(words), longest, 768, device=canine.device)
+    for i, w in enumerate(words):
+        out[i, : len(w)] = hidden[i, 1 : len(w) + 1]
+    return out
+
+
 class CanineInput(nn.Module):
     def __init__(self, width):
         super().__init__()

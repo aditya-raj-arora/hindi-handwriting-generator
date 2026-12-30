@@ -144,13 +144,14 @@ def sample(net, prepared, writer, steps=30, guidance=2.0, generator=None):
     """Latents for the given words and writers. guidance > 1 follows the text more strictly."""
     n, dev = len(writer), writer.device
     x = torch.randn(n, *LATENT, device=dev, generator=generator)
-    with torch.autocast("cuda", dtype=torch.bfloat16):
+    fast = {"device_type": dev.type, "dtype": torch.bfloat16, "enabled": dev.type == "cuda"}
+    with torch.autocast(**fast):
         text, mask = net.text(prepared, torch.zeros(n, dtype=torch.bool, device=dev))
         free, free_mask = net.text(prepared, torch.ones(n, dtype=torch.bool, device=dev))
     both, both_mask = torch.cat([text, free]), torch.cat([mask, free_mask])
 
     def velocity(x, t):
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast(**fast):
             v = net(x.repeat(2, 1, 1, 1), t.expand(2 * n), both, both_mask, writer.repeat(2)).float()
         with_text, without = v.chunk(2)
         return without + guidance * (with_text - without)

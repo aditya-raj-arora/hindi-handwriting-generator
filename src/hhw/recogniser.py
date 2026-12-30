@@ -120,11 +120,11 @@ def load_recogniser(config_path):
 
 @torch.no_grad()
 def read_words(net, images, batch_size=512):
-    """Text read from uint8 images (n, 64, 256) on the GPU."""
+    """Text read from uint8 images (n, 64, 256)."""
     net.eval()
     words = []
     for batch in images.split(batch_size):
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast(images.device.type, dtype=torch.bfloat16, enabled=images.device.type == "cuda"):
             log_probs = net(to_ink(batch))
         words += net.decode(log_probs)
     return words

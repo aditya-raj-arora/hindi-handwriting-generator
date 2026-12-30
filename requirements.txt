@@ -10,5 +10,7 @@ pyyaml==6.0.5
 matplotlib==3.11.2
 pytest==9.2.0
 safetensors==0.8.0
-transformers==5.27.1   # only for scripts/canine_features.py
-pytorch-fid==0.3.0     # only its Inception network, for scripts/evaluation_report.py; install with --no-deps
+transformers==5.27.1   # CANINE, the text encoder
+pytorch-fid==0.3.0     # only its Inception network, for scripts/evaluation_report.py
+gradio==6.34.0         # app.py
+huggingface-hub==2.8.0

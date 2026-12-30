@@ -8,11 +8,10 @@ from pathlib import Path
 
 import numpy as np
 import pyarrow.parquet as pq
-import torch
 import yaml
 from transformers import CanineModel
 
-CLS, SEP = 0xE000, 0xE001
+from hhw.text_encoder import canine_features
 
 
 def main():
@@ -24,14 +23,7 @@ def main():
     out = np.zeros((len(words), longest, 768), dtype=np.float16)
     for s in range(0, len(words), 256):
         batch = words[s : s + 256]
-        ids = torch.zeros(len(batch), 64, dtype=torch.long)
-        for i, w in enumerate(batch):
-            ids[i, : len(w) + 2] = torch.tensor([CLS, *map(ord, w), SEP])
-        ids = ids.cuda()
-        with torch.no_grad():
-            h = net(input_ids=ids, attention_mask=(ids > 0).long()).last_hidden_state
-        for i, w in enumerate(batch):
-            out[s + i, : len(w)] = h[i, 1 : len(w) + 1].float().cpu().numpy()
+        out[s : s + 256] = canine_features(net, batch, longest).cpu().numpy()
     assert np.isfinite(out).all()
     np.savez(processed / "canine.npz", words=np.array(words), features=out)
     print(out.shape, "std", out[out != 0].astype(np.float32).std())
