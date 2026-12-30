@@ -29,10 +29,10 @@ python3 -m venv .venv && .venv/bin/pip install uv
 .venv/bin/uv pip install --python .venv/bin/python --no-deps -e .
 ```
 
-Put the released weights in `release/`, then start the demo and open the address it prints:
+Start the demo and open the address it prints. The [weights](https://huggingface.co/AdityaRajArora/hindi-handwriting-generator) download by themselves:
 
 ```bash
-.venv/bin/python app.py
+.venv/bin/python app.py --model AdityaRajArora/hindi-handwriting-generator
 ```
 
 ![The demo page](docs/images/demo.png)
@@ -42,12 +42,12 @@ Or from Python:
 ```python
 from hhw.handwriter import Handwriter
 
-writer = Handwriter.load("release")                      # or a Hugging Face model repo id
+writer = Handwriter.load("AdityaRajArora/hindi-handwriting-generator")
 images = writer.draw(["नमस्ते", "हिंदी"], writer=5, seed=0)  # uint8 array, (2, 64, 256)
 print(writer.read(images))                               # what the recogniser sees
 ```
 
-The first start also downloads the VAE and CANINE (860 MB).
+The first start downloads about 1.1 GB: our weights, the VAE and CANINE.
 
 ## How it works
 

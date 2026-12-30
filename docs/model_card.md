@@ -24,7 +24,7 @@ Needs the `hhw` package from the project's code repository.
 
 ```python
 from hhw.handwriter import Handwriter
-writer = Handwriter.load("path/or/repo-id")
+writer = Handwriter.load("AdityaRajArora/hindi-handwriting-generator")
 images = writer.draw(["नमस्ते"], writer=5, seed=0)   # uint8 array, (1, 64, 256)
 ```
 

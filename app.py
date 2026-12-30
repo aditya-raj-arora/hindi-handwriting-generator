@@ -1,7 +1,7 @@
 """Demo: type a Hindi word, choose a writer, get four handwritten versions.
 
   python app.py                       uses the files in release/
-  python app.py --model user/name     uses a Hugging Face model repo
+  python app.py --model AdityaRajArora/hindi-handwriting-generator
 """
 
 import argparse
