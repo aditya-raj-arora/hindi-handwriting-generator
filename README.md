@@ -23,6 +23,8 @@ Random failures, with what the recogniser read. In some the drawing is wrong, in
 Tested with Python 3.14 on Linux (WSL2). An NVIDIA GPU helps (about 4 seconds for four images on a laptop RTX 5070 Ti), but it also runs on a CPU (about 15 seconds).
 
 ```bash
+git clone https://github.com/aditya-raj-arora/hindi-handwriting-generator
+cd hindi-handwriting-generator
 python3 -m venv .venv && .venv/bin/pip install uv
 .venv/bin/uv pip install --python .venv/bin/python -r requirements-torch.txt   # CUDA 13.4; without a GPU: torch and torchvision from PyPI
 .venv/bin/uv pip install --python .venv/bin/python -r requirements.txt
