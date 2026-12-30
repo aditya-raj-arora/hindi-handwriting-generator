@@ -20,7 +20,7 @@ Draws a single Hindi word as a 64x256 grayscale image in the style of one of 12 
 
 ## Use
 
-Needs the `hhw` package from the [code repository](https://github.com/aditya-raj-arora/hindi-handwriting-generator), which also has the demo, the training code and the full experiment log.
+Needs the `hhw` package from the [code repository](https://github.com/aditya-raj-arora/hindi-handwriting-generator), which also has the demo and the training code.
 
 ```python
 from hhw.handwriter import Handwriter

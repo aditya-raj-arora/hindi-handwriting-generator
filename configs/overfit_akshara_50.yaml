@@ -1,4 +1,4 @@
-# Bug check for Phase 4: the same generator on only 50 words. A bug would leave errors here too.
+# Bug check for the overfit test: the same generator on only 50 words. A bug would leave errors here too.
 name: overfit_akshara_50
 seed: 0
 text_input: akshara       # or canine

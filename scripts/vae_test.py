@@ -1,4 +1,4 @@
-"""Phase 2: do small marks survive the Stable Diffusion autoencoder?
+"""Do small marks survive the Stable Diffusion autoencoder?
 
 Takes 150 train and val words (never test), with and without blank margins trimmed,
 at two sizes, through two VAEs. For every dot found in the raw image it checks

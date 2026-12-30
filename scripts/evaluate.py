@@ -1,4 +1,4 @@
-"""Phase 6: draw and read every word of a split, and keep the images for the report.
+"""Final evaluation: draw and read every word of a split, and keep the images for the report.
 
   evaluate.py --split val --limit 600   rehearsal
   evaluate.py --split test              the real thing; refuses to run a second time

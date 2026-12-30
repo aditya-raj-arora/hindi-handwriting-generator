@@ -1,4 +1,4 @@
-"""Phase 6 report from the images and readings saved by evaluate.py. Can be rerun freely: it draws nothing new.
+"""Evaluation report from the images and readings saved by evaluate.py. Can be rerun freely: it draws nothing new.
 
 Writes stats.json, gallery.html, sheet_*.png, and numbered sheets for judging dots by eye without
 knowing which images are real (dots_*.png; the answers are in dots_key.json).

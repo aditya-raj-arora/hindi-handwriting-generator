@@ -1,4 +1,4 @@
-# Phase 5: full training on all training words.
+# Full training on all training words.
 name: full_canine
 seed: 0
 text_input: canine

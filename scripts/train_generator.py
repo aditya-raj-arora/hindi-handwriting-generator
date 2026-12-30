@@ -1,7 +1,7 @@
 """Train the generator on latents. Resumes from checkpoints/<name>.pt.
 
 With overfit_words > 0 it trains on all images of that many random training words and
-is judged on those same words (Phase 4). With 0 it trains on everything and is also
+is judged on those same words. With 0 it trains on everything and is also
 judged on val words. The test split is not read here.
 """
 

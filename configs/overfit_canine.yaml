@@ -1,4 +1,4 @@
-# Phase 4 overfit test: can the generator reproduce 500 training words?
+# Overfit test: can the generator reproduce 500 training words?
 name: overfit_canine
 seed: 0
 text_input: canine

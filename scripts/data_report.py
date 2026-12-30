@@ -1,4 +1,4 @@
-"""Phase 1 report: statistics, suspicious-image list, word splits, contact sheet.
+"""Data report: statistics, suspicious-image list, word splits, contact sheet.
 
 Needs prepare_data.py to have run. Writes:
   processed_dir/splits.parquet   split of every image, plus the official split

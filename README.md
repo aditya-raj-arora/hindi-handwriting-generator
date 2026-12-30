@@ -109,7 +109,7 @@ mv checkpoints/pretrained/sd_vae_ft_mse/diffusion_pytorch_model.safetensors chec
 | Evaluation | `train_writer_reader.py`, `evaluate.py --split test`, `evaluation_report.py --split test` |
 | Weights for release | `export_release.py` |
 
-Training scripts resume from their last checkpoint. Tests: `.venv/bin/python -m pytest`. Every experiment, with its config and numbers, is in [docs/progress.md](docs/progress.md).
+Training scripts resume from their last checkpoint. Tests: `.venv/bin/python -m pytest`.
 
 ## Data and licences
 

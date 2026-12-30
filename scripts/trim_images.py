@@ -1,6 +1,6 @@
 """Build images_trimmed.npy: blank margins removed, then fitted to 64x256.
 
-This is the version chosen at the Phase 2 gate for training. images.npy keeps the
+This is the version used for training. images.npy keeps the
 untrimmed version, which data_report.py and writer_check.py need.
 """
 

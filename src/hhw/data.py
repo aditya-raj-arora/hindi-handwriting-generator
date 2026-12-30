@@ -1,4 +1,4 @@
-"""Which images and labels to use, after the decisions made at the Phase 1 gate."""
+"""Which images and labels to use."""
 
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""Phase 3: train the recogniser on real images only. Resumes from its checkpoint.
+"""Train the recogniser on real images only. Resumes from its checkpoint.
 
 Val words never occur in training. The test split is not read here.
 """
