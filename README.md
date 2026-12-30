@@ -2,6 +2,8 @@
 
 Type a Hindi word, choose one of 12 writers, and get an image of that word in that writer's hand. It works for words the model has never seen.
 
+**[Try it in your browser](https://huggingface.co/spaces/AdityaRajArora/hindi-handwriting-generator)** (free; the first start can take a minute)
+
 ![The word हिंदुस्तान drawn in the style of each of the 12 writers](docs/images/writers.png)
 
 *One generated word, all 12 writer styles, first try with seed 0.*
@@ -18,7 +20,7 @@ Random failures, with what the recogniser read. In some the drawing is wrong, in
 
 ![Eight random misread words, real and generated](docs/images/misread.png)
 
-## Try it
+## Run it yourself
 
 Tested with Python 3.14 on Linux (WSL2). An NVIDIA GPU helps (about 4 seconds for four images on a laptop RTX 5070 Ti), but it also runs on a CPU (about 15 seconds).
 

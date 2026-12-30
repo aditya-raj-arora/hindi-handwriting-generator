@@ -8,6 +8,8 @@ tags: [handwriting-generation, devanagari, hindi, flow-matching]
 
 Draws a single Hindi word as a 64x256 grayscale image in the style of one of 12 writers.
 
+**[Try it in your browser](https://huggingface.co/spaces/AdityaRajArora/hindi-handwriting-generator)**
+
 ![One generated word in all 12 writer styles](images/writers.png)
 
 ## Files
