@@ -1,0 +1,8 @@
+# Phase 6. Settings approved by the user on 2026-12-30, before the test split was read.
+generator: configs/full_canine.yaml
+step: 60000
+guidance: 3.0
+sample_steps: 30
+seed: 0
+out_dir: outputs/evaluation
+writer_epochs: 6
